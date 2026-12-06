@@ -2,87 +2,53 @@
 
 namespace Guava\FilamentClusters\Forms;
 
-use Filament\Forms\Components\Component;
+use Closure;
 use Filament\Forms\Components\Concerns\CanBeAutofocused;
-use Filament\Forms\Components\Concerns\CanBeMarkedAsRequired;
-use Filament\Forms\Components\Concerns\CanBeValidated;
-use Filament\Forms\Components\Concerns\HasHelperText;
-use Filament\Forms\Components\Concerns\HasHint;
-use Filament\Forms\Components\Concerns\HasName;
-use Filament\Forms\Components\Field;
-use Illuminate\Support\Arr;
+use Filament\Schemas\Components\FusedGroup;
 
-class Cluster extends Component
+/**
+ * Visually clusters multiple fields into one.
+ *
+ * Since Filament 4 ships a native `FusedGroup` for this, the Cluster is a thin layer on top of it that
+ * keeps the v1 API (`make()` distributing the columns by child count, `required()`, `hint*()`).
+ */
+class Cluster extends FusedGroup
 {
     use CanBeAutofocused;
-    use CanBeMarkedAsRequired;
-    use CanBeValidated;
-    use Concerns\HasExtraFieldWrapperAttributes;
-    use HasHelperText;
-    use HasHint;
-    use HasName;
+    use Concerns\HasHint;
 
-    public function __construct(string $name)
+    protected function setUp(): void
     {
-        $this->name = $name;
+        parent::setUp();
+
+        $this->setUpHint();
     }
 
-    protected string $viewIdentifier = 'field';
-
-    protected string $view = 'filament-clusters::cluster';
-
-    public function getResponsiveClasses(): array
+    /**
+     * By default the children are distributed horizontally (one column per child), like in v1.
+     * Call `columns(1)` for a vertical cluster, or pass a breakpoint array.
+     *
+     * @param  array<mixed> | Closure  $schema
+     */
+    public static function make(array | Closure $schema = []): static
     {
-        $columns = $this->getColumnsConfig();
+        $static = app(static::class, ['schema' => $schema]);
 
-        return [
-            'vertical' => data_get($columns, 'default', 1) === 1,
-            'horizontal' => data_get($columns, 'default', 1) > 1,
-            'sm:vertical' => data_get($columns, 'sm') === 1,
-            'sm:horizontal' => data_get($columns, 'sm') > 1,
-            'md:vertical' => data_get($columns, 'md') === 1,
-            'md:horizontal' => data_get($columns, 'md') > 1,
-            'lg:vertical' => data_get($columns, 'lg') === 1,
-            'lg:horizontal' => data_get($columns, 'lg') > 1,
-            'xl:vertical' => data_get($columns, 'xl') === 1,
-            'xl:horizontal' => data_get($columns, 'xl') > 1,
-            '2xl:vertical' => data_get($columns, '2xl') === 1,
-            '2xl:horizontal' => data_get($columns, '2xl') > 1,
-        ];
+        if (is_array($schema) && count($schema) > 0) {
+            $static->columns(count($schema));
+        }
+
+        $static->configure();
+
+        return $static;
     }
 
-    public function getChildComponents(): array
+    /**
+     * Marks the cluster label as required. When never called, the cluster is considered required if any
+     * of its child fields is required.
+     */
+    public function required(bool | Closure $condition = true): static
     {
-        return Arr::map(
-            parent::getChildComponents(),
-            function (Component $component) {
-                return $component
-                    ->fieldWrapperView('filament-clusters::field-wrapper')
-                ;
-            }
-        );
-    }
-
-    public static function make(array $schema = []): static
-    {
-        $component = app(static::class, [
-            'name' => 'cluster',
-        ])
-            ->when(
-                ! empty($schema),
-                fn (Component $component) => $component->schema($schema)
-            )
-            ->required(
-                fn (Cluster $component) => Arr::first(
-                    $component->getChildComponents(),
-                    fn (Component $component) => $component instanceof Field && $component->isRequired()
-                ) !== null
-            )
-        ;
-
-        return $component
-            ->columns(count($component->getChildComponents()))
-            ->configure()
-        ;
+        return $this->markAsRequired($condition);
     }
 }

@@ -9,7 +9,7 @@
 
 Filament Clusters allows you to visually cluster multiple fields together. 
 
-Functionality wise it is similar to the `Group` component except that the fields look visually as one, which is useful for tighly coupled form fields, such as a currency and amount which only make sense together.
+On Filament 4 the Cluster is a thin layer on top of Filament's native `FusedGroup` component (it keeps the v1 API, e.g. distributing the columns by the number of children). Functionality wise it is similar to the `Group` component except that the fields look visually as one, which is useful for tighly coupled form fields, such as a currency and amount which only make sense together.
 
 ## Showcase
 
@@ -23,6 +23,15 @@ Your support is key to the continual advancement of our plugin. We appreciate ev
 
 While our plugin is available for all to use, if you are utilizing it for commercial purposes and believe it adds significant value to your business, we kindly ask you to consider supporting us through GitHub Sponsors. This sponsorship will assist us in continuous development and maintenance to keep our plugin robust and up-to-date. Any amount you contribute will greatly help towards reaching our goals. Join us in making this plugin even better and driving further innovation.
 
+## Compatibility
+
+| Package version | Filament | Laravel          | PHP      |
+|-----------------|----------|------------------|----------|
+| 2.x (this line) | 4.x      | 11.28, 12, 13    | 8.2+     |
+| 1.x             | 3.x      | 10, 11, 12       | 8.1+     |
+
+Laravel 13 requires PHP 8.3 or higher.
+
 ## Installation
 
 You can install the package via composer:
@@ -30,6 +39,14 @@ You can install the package via composer:
 ```bash
 composer require guava/filament-clusters
 ```
+
+### Upgrading from 1.x (Filament 3)
+
+- Filament 3 is no longer supported. Upgrade your application to Filament 4 first.
+- Filament 4 ships a native `Filament\Schemas\Components\FusedGroup`. The `Cluster` now extends it, so it renders with Filament's own fused-group styling and no longer registers any CSS of its own (the `guava-fi-cl-cluster` classes and the `filament-clusters::*` views are gone). If you published or overrode those views or targeted those CSS classes, switch to `Filament\Schemas\Components\FusedGroup`'s `fi-sc-fused-group` markup.
+- `Cluster::make([...])`, `label()`, `hint()` (and `hintColor()`, `hintIcon()`, `hintAction()`), `helperText()`, `required()`, `columns()`, `columnSpan()` and `extraFieldWrapperAttributes()` keep working.
+- Removed from `Cluster`: `getResponsiveClasses()`, the `name` / `getName()` accessors and the field validation helpers (`rules()`, `nullable()`, ...). They only ever applied to the cluster wrapper, not to the fields inside it.
+- Use `Filament\Schemas\Components\Utilities\Get` / `Set` (instead of `Filament\Forms\Get` / `Set`) in closures, and `Filament\Schemas\Components\*` for layout components, as in any Filament 4 app.
 
 ## Usage
 
