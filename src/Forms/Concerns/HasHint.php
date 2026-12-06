@@ -38,32 +38,54 @@ trait HasHint
     protected function setUpHint(): void
     {
         $this->afterLabel(function (FusedGroup $component): array {
+            /** @var self $component */
             $components = [];
 
             if ($component->hasHint()) {
-                $components[] = Text::make(static function (Text $component): string | Htmlable | null {
-                    return $component->getContainer()->getParentComponent()->getHint();
+                $components[] = Text::make(static function (Text $text): string | Htmlable | null {
+                    /** @var self $parentComponent */
+                    $parentComponent = $text->getContainer()->getParentComponent();
+
+                    return $parentComponent->getHint();
                 })
-                    ->color(static function (Text $component): string | array | null {
-                        return $component->getContainer()->getParentComponent()->getHintColor();
+                    ->color(static function (Text $text): string | array | null {
+                        /** @var self $parentComponent */
+                        $parentComponent = $text->getContainer()->getParentComponent();
+
+                        return $parentComponent->getHintColor();
                     })
-                    ->visible(static function (Text $component): bool {
-                        return filled($component->getContainer()->getParentComponent()->getHint());
+                    ->visible(static function (Text $text): bool {
+                        /** @var self $parentComponent */
+                        $parentComponent = $text->getContainer()->getParentComponent();
+
+                        return filled($parentComponent->getHint());
                     });
             }
 
             if ($component->hasHintIcon()) {
-                $components[] = Icon::make(static function (Icon $component): string | BackedEnum | Htmlable | null {
-                    return $component->getContainer()->getParentComponent()->getHintIcon();
+                $components[] = Icon::make(static function (Icon $icon): string | BackedEnum | Htmlable | null {
+                    /** @var self $parentComponent */
+                    $parentComponent = $icon->getContainer()->getParentComponent();
+
+                    return $parentComponent->getHintIcon();
                 })
-                    ->tooltip(static function (Icon $component): ?string {
-                        return $component->getContainer()->getParentComponent()->getHintIconTooltip();
+                    ->tooltip(static function (Icon $icon): ?string {
+                        /** @var self $parentComponent */
+                        $parentComponent = $icon->getContainer()->getParentComponent();
+
+                        return $parentComponent->getHintIconTooltip();
                     })
-                    ->visible(static function (Icon $component): bool {
-                        return filled($component->getContainer()->getParentComponent()->getHintIcon());
+                    ->visible(static function (Icon $icon): bool {
+                        /** @var self $parentComponent */
+                        $parentComponent = $icon->getContainer()->getParentComponent();
+
+                        return filled($parentComponent->getHintIcon());
                     })
-                    ->color(static function (Icon $component): string | array | null {
-                        return $component->getContainer()->getParentComponent()->getHintColor();
+                    ->color(static function (Icon $icon): string | array | null {
+                        /** @var self $parentComponent */
+                        $parentComponent = $icon->getContainer()->getParentComponent();
+
+                        return $parentComponent->getHintColor();
                     });
             }
 
